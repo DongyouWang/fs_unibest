@@ -1,0 +1,25 @@
+// 统一安全区与页面留白变量（在 src/style/index.scss 顶部引入）
+// 聚合来源：
+//   env(safe-area-inset-*)  —— iOS/H5/小程序 WebView 原生安全区
+//   --status-bar-height     —— uni-app 内置状态栏高（App=真实值、小程序≈25px、H5=0），仅用于顶部
+//   --window-left/right     —— 微信自定义导航曲面屏变量的防御性保留（无则取 0）
+//   --app-safe-*            —— App 端 App.vue onLaunch 用 safeAreaInsets JS 注入
+// 注意：不要聚合 uni-app 的 --window-top/--window-bottom（它们是"导航栏/TabBar 高度"，非安全区，聚合会双重计高）
+:root,
+page {
+  // 页面横向基础留白（视觉上等价旧 px-4 = 32rpx），单页可通过 style="--page-px: 48rpx" 局部覆盖
+  --page-px: 32rpx;
+  // tabbar 高度，与 src/components/fg-tabbar/fg-tabbar.vue 的 .fg-tabbar__inner height:50px 保持一致
+  --tabbar-height: 50px;
+
+  // 先给 0 兜底再覆盖：max() 不兼容的旧内核会丢弃第二条声明，回退 0（不崩但无安全区）
+  --safe-area-top: 0px;
+  --safe-area-right: 0px;
+  --safe-area-bottom: 0px;
+  --safe-area-left: 0px;
+
+  --safe-area-top: max(env(safe-area-inset-top, 0px), var(--status-bar-height, 0px), var(--app-safe-top, 0px));
+  --safe-area-right: max(env(safe-area-inset-right, 0px), var(--window-right, 0px), var(--app-safe-right, 0px));
+  --safe-area-bottom: max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px));
+  --safe-area-left: max(env(safe-area-inset-left, 0px), var(--window-left, 0px), var(--app-safe-left, 0px));
+}
